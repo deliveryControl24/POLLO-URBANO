@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POLLO URBANO</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #111;
+      color: #fff;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #000;
+      text-align: center;
+      padding: 20px 16px 12px;
+      border-bottom: 3px solid #e85d04;
+    }
+    header h1 { font-size: 2rem; color: #e85d04; letter-spacing: 3px; text-transform: uppercase; }
+    header p { color: #aaa; font-size: 0.85rem; margin-top: 4px; }
+
+    nav {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      background: #1a1a1a;
+      padding: 10px;
+      border-bottom: 1px solid #333;
+    }
+    nav button {
+      background: #222;
+      color: #ccc;
+      border: 1px solid #444;
+      padding: 8px 18px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.2s;
+    }
+    nav button.active, nav button:hover { background: #e85d04; color: #fff; border-color: #e85d04; }
+
+    .view { display: none; padding: 16px; max-width: 600px; margin: 0 auto; }
+    .view.active { display: block; }
+
+    .section-title {
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #e85d04;
+      margin: 20px 0 10px;
+    }
+
+    /* GALERIA */
+    #gallery {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    #gallery img {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid #2a2a2a;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    #gallery img:hover { opacity: 0.8; }
+
+    /* LIGHTBOX */
+    #lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.92);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+    }
+    #lightbox.open { display: flex; }
+    #lightbox img { max-width: 90vw; max-height: 90vh; border-radius: 8px; }
+    #lightbox-close {
+      position: absolute;
+      top: 16px; right: 20px;
+      font-size: 2rem;
+      color: #fff;
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+
+    /* ITEMS */
+    .item-card {
+      background: #1e1e1e;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .item-info { flex: 1; }
+    .item-name { font-weight: 700; font-size: 1rem; }
+    .item-desc { color: #888; font-size: 0.78rem; margin-top: 3px; }
+    .item-price { color: #e85d04; font-weight: 700; font-size: 1rem; white-space: nowrap; }
+
+    .qty-ctrl { display: flex; align-items: center; gap: 8px; }
+    .qty-ctrl button {
+      background: #333;
+      border: none;
+      color: #fff;
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1.1rem;
+      line-height: 1;
+      transition: background 0.15s;
+    }
+    .qty-ctrl button:hover { background: #e85d04; }
+    .qty-num { min-width: 20px; text-align: center; font-weight: 700; }
+
+    /* CARRITO FLOTANTE */
+    #cart-bar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: #e85d04;
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transform: translateY(100%);
+      transition: transform 0.3s;
+      z-index: 100;
+    }
+    #cart-bar.visible { transform: translateY(0); }
+    #cart-bar span { font-weight: 700; font-size: 1rem; }
+
+    /* ORDEN */
+    #order-list { margin-bottom: 16px; }
+    .order-line {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid #2a2a2a;
+      font-size: 0.9rem;
+    }
+    .order-line:last-child { border-bottom: none; }
+    .order-line .name { color: #ccc; }
+    .order-line .sub { color: #e85d04; font-weight: 700; }
+
+    #total-line {
+      font-size: 1.1rem;
+      font-weight: 700;
+      text-align: right;
+      margin: 12px 0 20px;
+      color: #fff;
+    }
+    #total-line span { color: #e85d04; }
+
+    .empty-msg { color: #555; text-align: center; padding: 40px 0; font-size: 0.9rem; }
+
+    /* CAMPOS DIRECCIÓN */
+    .field-group { margin-bottom: 20px; }
+    .field-group label {
+      display: block;
+      font-size: 0.75rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #e85d04;
+      margin-bottom: 6px;
+    }
+    .field-group input,
+    .field-group textarea {
+      width: 100%;
+      background: #1e1e1e;
+      border: 1px solid #333;
+      border-radius: 8px;
+      color: #fff;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      resize: vertical;
+      transition: border-color 0.2s;
+    }
+    .field-group input:focus,
+    .field-group textarea:focus {
+      outline: none;
+      border-color: #e85d04;
+    }
+    .field-group textarea { min-height: 70px; }
+
+    .btn-whatsapp {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      background: #25D366;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+    .btn-whatsapp:hover { background: #1ebe59; }
+
+    .btn-clear {
+      display: block;
+      width: 100%;
+      padding: 10px;
+      background: transparent;
+      color: #888;
+      border: 1px solid #333;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-clear:hover { border-color: #e85d04; color: #e85d04; }
+
+    /* HORARIO */
+    .schedule-card { background: #1e1e1e; border-radius: 10px; overflow: hidden; margin-top: 12px; }
+    .schedule-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid #2a2a2a;
+      font-size: 0.9rem;
+    }
+    .schedule-row:last-child { border-bottom: none; }
+    .schedule-row .day { color: #ccc; }
+    .schedule-row .hours { color: #e85d04; font-weight: 600; }
+    .schedule-row.today { background: #1f1200; }
+    .schedule-row.today .day { color: #fff; font-weight: 700; }
+
+    .contact-box {
+      background: #1e1e1e;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+      margin-top: 16px;
+    }
+    .contact-box p { color: #888; font-size: 0.8rem; margin-bottom: 6px; }
+    .contact-box a { color: #25D366; font-size: 1.2rem; font-weight: 700; text-decoration: none; }
+
+    .pb { padding-bottom: 80px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🍗 Pollo Urbano</h1>
+  <p>Pollo Frito • Delivery adicional</p>
+</header>
+
+<nav>
+  <button class="active" onclick="showView('menu')">Menú</button>
+  <button onclick="showView('orden')">Mi Orden</button>
+  <button onclick="showView('horario')">Horario</button>
+</nav>
+
+<!-- MENU VIEW -->
+<div id="view-menu" class="view active pb">
+  <div id="gallery-wrap">
+    <p class="section-title">Galería</p>
+    <div id="gallery"></div>
+  </div>
+
+  <p class="section-title">Combos</p>
+  <div id="menu-items"></div>
+
+  <p class="section-title">Extras</p>
+  <div id="extra-items"></div>
+</div>
+
+<!-- ORDEN VIEW -->
+<div id="view-orden" class="view pb">
+  <p class="section-title">Tu Orden</p>
+  <div id="order-list"></div>
+  <div id="total-line"></div>
+
+  <p class="section-title">Datos de entrega</p>
+  <div class="field-group">
+    <label>Nombre</label>
+    <input id="field-nombre" type="text" placeholder="Tu nombre" />
+  </div>
+  <div class="field-group">
+    <label>Dirección</label>
+    <input id="field-dir" type="text" placeholder="Ej: Semáforos 2 cuadras al norte..." />
+  </div>
+  <div class="field-group">
+    <label>Nota extra</label>
+    <textarea id="field-nota" placeholder="Sin salsa, extra picante, etc."></textarea>
+  </div>
+
+  <button class="btn-whatsapp" onclick="sendWhatsApp()">📲 Enviar por WhatsApp</button>
+  <button class="btn-clear" onclick="clearCart()">Limpiar orden</button>
+</div>
+
+<!-- HORARIO VIEW -->
+<div id="view-horario" class="view">
+  <p class="section-title">Horario de atención</p>
+  <div class="schedule-card" id="schedule-table"></div>
+  <div class="contact-box">
+    <p>Pedidos y delivery</p>
+    <a href="https://wa.me/50581825118">📞 8182 5118</a>
+  </div>
+</div>
+
+<!-- CARRITO FLOTANTE -->
+<div id="cart-bar" onclick="showView('orden')">
+  <span id="cart-count">0 productos</span>
+  <span id="cart-total">C$0</span>
+</div>
+
+<!-- LIGHTBOX -->
+<div id="lightbox" onclick="closeLightbox()">
+  <button id="lightbox-close" onclick="closeLightbox()">✕</button>
+  <img id="lightbox-img" src="" alt="" />
+</div>
+
+<script>
+  const MENU = [
+    { id: 'c1', name: 'Combo 1', desc: '1 Cono, 1 Papa y 1 Salsa', price: 80 },
+    { id: 'c2', name: 'Combo 2', desc: '2 Conos, 1 Papa, 1 Salsa y 1 Ensalada', price: 150 },
+    { id: 'c3', name: 'Combo 3', desc: '4 Conos, 2 Papas, 2 Salsas y 1 Ensalada', price: 260 },
+    { id: 'c4', name: 'Combo 4', desc: '6 Conos, 3 Papas, 3 Salsas y 2 Ensaladas', price: 380 },
+    { id: 'c5', name: 'Combo 5', desc: '8 Conos, 4 Papas, 4 Salsas y 3 Ensaladas', price: 450 },
+    { id: 'c6', name: 'Combo 6', desc: '12 Conos, 6 Papas, 6 Salsas y 4 Ensaladas', price: 700 },
+  ];
+  const EXTRAS = [
+    { id: 'ep', name: 'Papas', desc: 'Extra papas', price: 40 },
+    { id: 'ee', name: 'Ensalada', desc: 'Extra ensalada', price: 25 },
+    { id: 'es', name: 'Salsa', desc: 'Extra salsa', price: 10 },
+  ];
+  const SCHEDULE = [
+    { day: 'Lunes',     hours: '11:00 a.m. – 9:00 p.m.', jsDay: 1 },
+    { day: 'Martes',    hours: '11:00 a.m. – 5:00 p.m.', jsDay: 2 },
+    { day: 'Miércoles', hours: '11:00 a.m. – 9:00 p.m.', jsDay: 3 },
+    { day: 'Jueves',    hours: '11:00 a.m. – 9:00 p.m.', jsDay: 4 },
+    { day: 'Viernes',   hours: '11:00 a.m. – 9:00 p.m.', jsDay: 5 },
+    { day: 'Sábado',    hours: '11:00 a.m. – 9:00 p.m.', jsDay: 6 },
+    { day: 'Domingo',   hours: '3:30 p.m. – 9:00 p.m.',  jsDay: 0 },
+  ];
+
+  let cart = JSON.parse(localStorage.getItem('pu_cart') || '{}');
+
+  // --- GALERÍA ---
+  function loadGallery() {
+    const gallery = document.getElementById('gallery');
+    const wrap = document.getElementById('gallery-wrap');
+    let found = 0;
+    for (let i = 1; i <= 20; i++) {
+      const img = new Image();
+      img.src = i + '.jpeg';
+      img.alt = 'Foto ' + i;
+      img.style.display = 'none';
+      img.onload = () => {
+        img.style.display = 'block';
+        img.onclick = () => openLightbox(img.src);
+        found++;
+        wrap.style.display = 'block';
+      };
+      img.onerror = () => img.remove();
+      gallery.appendChild(img);
+    }
+    // hide section header if no images after a short wait
+    setTimeout(() => {
+      if (!gallery.querySelector('img[style="display: block;"]')) {
+        wrap.style.display = 'none';
+      }
+    }, 1500);
+  }
+
+  function openLightbox(src) {
+    document.getElementById('lightbox-img').src = src;
+    document.getElementById('lightbox').classList.add('open');
+  }
+  function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('open');
+  }
+
+  // --- CART ---
+  function saveCart() {
+    localStorage.setItem('pu_cart', JSON.stringify(cart));
+    updateCartBar();
+  }
+  function getQty(id) { return cart[id] || 0; }
+  function setQty(id, delta) {
+    cart[id] = Math.max(0, (cart[id] || 0) + delta);
+    if (cart[id] === 0) delete cart[id];
+    saveCart();
+    document.getElementById('qty-' + id).textContent = getQty(id);
+  }
+
+  // --- RENDER MENU ---
+  function renderItems(items, containerId) {
+    const el = document.getElementById(containerId);
+    el.innerHTML = items.map(item => `
+      <div class="item-card">
+        <div class="item-info">
+          <div class="item-name">${item.name}</div>
+          <div class="item-desc">${item.desc}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="item-price">C$${item.price}</div>
+          <div class="qty-ctrl">
+            <button onclick="setQty('${item.id}',-1)">−</button>
+            <span class="qty-num" id="qty-${item.id}">${getQty(item.id)}</span>
+            <button onclick="setQty('${item.id}',1)">+</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // --- RENDER ORDER ---
+  function renderOrder() {
+    const allItems = [...MENU, ...EXTRAS];
+    const list = document.getElementById('order-list');
+    const totalEl = document.getElementById('total-line');
+    const lines = allItems.filter(i => getQty(i.id) > 0);
+
+    if (lines.length === 0) {
+      list.innerHTML = '<p class="empty-msg">Tu orden está vacía.<br>Agrega algo del menú.</p>';
+      totalEl.innerHTML = '';
+    } else {
+      let total = 0;
+      list.innerHTML = lines.map(i => {
+        const q = getQty(i.id);
+        const sub = i.price * q;
+        total += sub;
+        return `<div class="order-line">
+          <span class="name">${i.name} x${q}</span>
+          <span class="sub">C$${sub}</span>
+        </div>`;
+      }).join('');
+      totalEl.innerHTML = `Total: <span>C$${total}</span>`;
+    }
+
+    // restore saved delivery fields
+    const saved = JSON.parse(localStorage.getItem('pu_delivery') || '{}');
+    document.getElementById('field-nombre').value = saved.nombre || '';
+    document.getElementById('field-dir').value = saved.dir || '';
+    document.getElementById('field-nota').value = saved.nota || '';
+  }
+
+  function saveDelivery() {
+    localStorage.setItem('pu_delivery', JSON.stringify({
+      nombre: document.getElementById('field-nombre').value.trim(),
+      dir:    document.getElementById('field-dir').value.trim(),
+      nota:   document.getElementById('field-nota').value.trim(),
+    }));
+  }
+
+  // auto-save fields on input
+  ['field-nombre','field-dir','field-nota'].forEach(id => {
+    document.getElementById(id).addEventListener('input', saveDelivery);
+  });
+
+  // --- CART BAR ---
+  function updateCartBar() {
+    const allItems = [...MENU, ...EXTRAS];
+    let count = 0, total = 0;
+    allItems.forEach(i => { const q = getQty(i.id); count += q; total += i.price * q; });
+    document.getElementById('cart-count').textContent = count + (count === 1 ? ' producto' : ' productos');
+    document.getElementById('cart-total').textContent = 'C$' + total;
+    document.getElementById('cart-bar').classList.toggle('visible', count > 0);
+  }
+
+  function clearCart() {
+    if (!Object.keys(cart).length) return;
+    cart = {};
+    saveCart();
+    [...MENU, ...EXTRAS].forEach(i => {
+      const el = document.getElementById('qty-' + i.id);
+      if (el) el.textContent = '0';
+    });
+    renderOrder();
+  }
+
+  // --- WHATSAPP ---
+  function sendWhatsApp() {
+    const allItems = [...MENU, ...EXTRAS];
+    const lines = allItems.filter(i => getQty(i.id) > 0);
+    if (!lines.length) { alert('Tu orden está vacía.'); return; }
+
+    saveDelivery();
+    const nombre = document.getElementById('field-nombre').value.trim();
+    const dir    = document.getElementById('field-dir').value.trim();
+    const nota   = document.getElementById('field-nota').value.trim();
+
+    let total = 0;
+    let msg = '🍗 *PEDIDO - POLLO URBANO*\n\n';
+    lines.forEach(i => {
+      const q = getQty(i.id);
+      const sub = i.price * q;
+      total += sub;
+      msg += `• ${i.name} x${q} — C$${sub}\n`;
+    });
+    msg += `\n*Total: C$${total}*`;
+    if (nombre) msg += `\n\n👤 ${nombre}`;
+    if (dir)    msg += `\n📍 ${dir}`;
+    if (nota)   msg += `\n📝 ${nota}`;
+
+    window.open('https://wa.me/50581825118?text=' + encodeURIComponent(msg), '_blank');
+  }
+
+  // --- HORARIO ---
+  function renderSchedule() {
+    const today = new Date().getDay();
+    document.getElementById('schedule-table').innerHTML = SCHEDULE.map(s => `
+      <div class="schedule-row ${s.jsDay === today ? 'today' : ''}">
+        <span class="day">${s.jsDay === today ? '▶ ' : ''}${s.day}</span>
+        <span class="hours">${s.hours}</span>
+      </div>
+    `).join('');
+  }
+
+  // --- VIEWS ---
+  function showView(name) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach((b, i) => {
+      b.classList.toggle('active', ['menu','orden','horario'][i] === name);
+    });
+    document.getElementById('view-' + name).classList.add('active');
+    if (name === 'orden') renderOrder();
+  }
+
+  // Init
+  renderItems(MENU, 'menu-items');
+  renderItems(EXTRAS, 'extra-items');
+  renderSchedule();
+  updateCartBar();
+  loadGallery();
+</script>
+</body>
+</html>
